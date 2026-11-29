@@ -6,7 +6,7 @@ import java.util.Random;
 
 public class JugadorMaquina extends Jugador{
     private final Queue<Coordenada> objetivosCercanos;
-    private Coordenada ultimoAcierto; //actualmente, no lo uso, lo voy a guardar por si quiero mejorar la ia
+    private Coordenada ultimoAcierto; //actualmente no lo uso, lo voy a guardar por si quiero mejorar la ia
     private final Random random;
 
     public JugadorMaquina(String nombre) {
