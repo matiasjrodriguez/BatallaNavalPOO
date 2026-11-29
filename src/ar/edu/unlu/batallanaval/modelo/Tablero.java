@@ -2,6 +2,7 @@ package ar.edu.unlu.batallanaval.modelo;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Tablero implements Serializable {
@@ -117,5 +118,9 @@ public class Tablero implements Serializable {
         if (!esCoordenadaValida(coordenada)) {
             throw new IllegalArgumentException("Coordenada fuera de los límites del tablero.");
         }
+    }
+
+    public List<Barco> getBarcos() {
+        return Collections.unmodifiableList(this.barcos);
     }
 }
