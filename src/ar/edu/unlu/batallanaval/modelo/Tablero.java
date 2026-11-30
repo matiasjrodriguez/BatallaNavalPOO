@@ -42,9 +42,9 @@ public class Tablero implements Serializable {
             int col = colInicial;
 
             if (orientacion == Orientacion.VERTICAL) {
-                fila = filaInicial + 1;
+                fila = filaInicial + i;
             } else {
-                col = colInicial + 1;
+                col = colInicial + i;
             }
 
             if (!esCoordenadaValida(fila, col) || this.grilla[fila][col].tieneBarco()) {
