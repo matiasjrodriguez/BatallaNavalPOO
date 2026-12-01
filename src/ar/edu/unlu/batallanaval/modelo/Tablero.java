@@ -69,11 +69,15 @@ public class Tablero implements Serializable {
         return true;
     }
 
+    // lo llama el defensor cuando lo atacan y evalua si en esa coordenada
+    // habia un barco propio
     public ResultadoDisparo recibirDisparo(Coordenada coordenada) {
         validarCoordenada(coordenada);
         return this.grilla[coordenada.getFila()][coordenada.getColumna()].recibirDisparo();
     }
 
+    // lo llama el atacante despues de atacar y anota en el tablero de ataques
+    // a donde disparo y que resultado obtuvo
     public void registrarDisparo(Coordenada coordenada, ResultadoDisparo resultado) {
         validarCoordenada(coordenada);
         this.grilla[coordenada.getFila()][coordenada.getColumna()].recibirDisparo();

@@ -15,6 +15,12 @@ public class Barco implements Serializable {
         this.impactos++;
     }
 
+    /**
+     * Indica si el barco fue hundido.
+     *
+     * @return {@code true} si la cantidad de impactos alcanza la
+     *          longitud del barco.
+     */
     public boolean estaHundido() {
         return (this.impactos >= tipo.getLongitud());
     }
