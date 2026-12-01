@@ -1,0 +1,280 @@
+@startuml BatallaNavalPOO
+skinparam classAttributeIconSize 0
+
+interface Serializable <<Interfaz>>
+
+package "ar.edu.unlu.batallanaval" {
+    class Main {
+        + {static} main(args: String[]): void
+    }
+}
+
+package "ar.edu.unlu.batallanaval.vista" {
+    interface IVista <<Interfaz>> {
+        + setControlador(controlador: Controlador): void
+        + iniciar(): void
+        + mostrarTableroPropio(tablero: EstadoCasillero[][]): void
+        + mostrarTableros(tableroPropio: EstadoCasillero[][], tableroRival: EstadoCasillero[][]): void
+        + mostrarBarcosPendientes(pendientes: List<TipoBarco>): void
+        + notificarTurno(nombreTurnoActual: String, esMiTurno: boolean): void
+        + mostrarMensaje(mensaje: String): void
+        + mostrarError(error: String): void
+        + mostrarFinPartida(nombreGanador: String): void
+    }
+
+    class VistaConsola {
+        - controlador: Controlador
+        - scanner: Scanner
+        + setControlador(controlador: Controlador): void
+        + iniciar(): void
+        - configurarPartida(): void
+        - ubicarFlota(): void
+        - ubicarBarcosManualmente(): void
+        - jugarTurnos(): void
+        - pedirCoordenada(mensaje: String): Coordenada
+        - pedirOrientacion(): Orientacion
+        + mostrarTableroPropio(tablero: EstadoCasillero[][]): void
+        + mostrarTableros(tableroPropio: EstadoCasillero[][], tableroRival: EstadoCasillero[][]): void
+        - imprimirGrilla(grilla: EstadoCasillero[][]): void
+        - simboloDe(estado: EstadoCasillero): char
+        + mostrarBarcosPendientes(pendientes: List<TipoBarco>): void
+        + notificarTurno(nombreTurnoActual: String, esMiTurno: boolean): void
+        + mostrarMensaje(mensaje: String): void
+        + mostrarError(error: String): void
+        + mostrarFinPartida(nombreGanador: String): void
+    }
+}
+
+package "ar.edu.unlu.batallanaval.controlador" {
+    class Controlador {
+        - modelo: IBatallaNaval
+        - vista: IVista
+        - nombreJugador: String
+        + registrarJugador(nombre: String): void
+        + iniciarContraMaquina(nombre: String): void
+        + colocarBarco(tipo: TipoBarco, inicio: Coordenada, orientacion: Orientacion): void
+        + prepararFlotaAleatoria(): void
+        + disparar(coordenada: Coordenada): void
+        + getEstadoPartida(): EstadoPartida
+        + esMiTurno(): boolean
+        + getBarcosPendientes(): List<TipoBarco>
+        + actualizar(evento: EventoJuego): void
+        - actualizarTablerosYTurno(): void
+    }
+}
+
+package "ar.edu.unlu.batallanaval.modelo" {
+    interface IObservable <<Interfaz>> {
+        + agregarObserver(observer: IObserver): void
+        + quitarObserver(observer: IObserver): void
+        + notificar(evento: EventoJuego): void
+    }
+
+    interface IObserver <<Interfaz>> {
+        + actualizar(evento: EventoJuego): void
+    }
+
+    interface IBatallaNaval <<Interfaz>> {
+        + registrarJugador(nombre: String): void
+        + iniciarContraMaquina(nombreJugador: String): void
+        + colocarBarco(nombreJugador: String, tipo: TipoBarco, inicio: Coordenada, orientacion: Orientacion): boolean
+        + prepararFlotaAleatoria(nombreJugador: String): void
+        + disparar(nombreJugador: String, coordenada: Coordenada): ResultadoDisparo
+        + getEstadoPartida(): EstadoPartida
+        + getNombreTurnoActual(): String
+        + getNombreGanador(): String
+        + getBarcosPendientes(nombreJugador: String): List<TipoBarco>
+        + getVistaTableroPropio(nombreJugador: String): EstadoCasillero[][]
+        + getVistaTableroRival(nombreJugador: String): EstadoCasillero[][]
+    }
+
+    class BatallaNaval {
+        - observadores: List<IObserver>
+        - jugador1: Jugador
+        - jugador2: Jugador
+        - turnoActual: Jugador
+        - ganador: Jugador
+        - estado: EstadoPartida
+        + agregarObserver(observer: IObserver): void
+        + quitarObserver(observer: IObserver): void
+        + notificar(evento: EventoJuego): void
+        + registrarJugador(nombre: String): void
+        + iniciarContraMaquina(nombreJugador: String): void
+        + colocarBarco(nombreJugador: String, tipo: TipoBarco, inicio: Coordenada, orientacion: Orientacion): boolean
+        + prepararFlotaAleatoria(nombreJugador: String): void
+        - verificarInicioPartida(): void
+        + disparar(nombreJugador: String, coordenada: Coordenada): ResultadoDisparo
+        - procesarAtaque(atacante: Jugador, defensor: Jugador, coordenada: Coordenada): ResultadoDisparo
+        + getBarcosPendientes(nombreJugador: String): List<TipoBarco>
+        + getVistaTableroPropio(nombreJugador: String): EstadoCasillero[][]
+        + getVistaTableroRival(nombreJugador: String): EstadoCasillero[][]
+        - extraerMatrizVisible(tablero: Tablero, ocultarBarcos: boolean): EstadoCasillero[][]
+        + getEstadoPartida(): EstadoPartida
+        + getNombreTurnoActual(): String
+        + getNombreGanador(): String
+        - buscarJugador(nombre: String): Jugador
+        - obtenerRival(jugador: Jugador): Jugador
+    }
+
+    abstract class Jugador <<abstract>> {
+        - nombre: String
+        - tableroPropio: Tablero
+        - tableroDisparo: Tablero
+        + colocarBarco(barco: Barco, inicio: Coordenada, orientacion: Orientacion): boolean
+        + recibirDisparo(coordenada: Coordenada): ResultadoDisparo
+        + registrarDisparo(coordenada: Coordenada, resultado: ResultadoDisparo): void
+        + perdio(): boolean
+        + {abstract} prepararFlota(): void
+    }
+
+    class JugadorHumano {
+        + prepararFlota(): void
+    }
+
+    class JugadorMaquina {
+        - objetivosCercanos: Queue<Coordenada>
+        - ultimoAcierto: Coordenada
+        - random: Random
+        + prepararFlota(): void
+        + elegirCoordenadaDisparo(): Coordenada
+        + registrarDisparo(coordenada: Coordenada, resultado: ResultadoDisparo): void
+        - encolarAdyacentes(centro: Coordenada): void
+    }
+
+    class Tablero {
+        - {static} TAMANIO_DEFAULT: int
+        - tamanio: int
+        - grilla: Casillero[][]
+        - barcos: List<Barco>
+        - inicializarGrilla(): void
+        + colocarBarco(barco: Barco, inicio: Coordenada, orientacion: Orientacion): boolean
+        + recibirDisparo(coordenada: Coordenada): ResultadoDisparo
+        + registrarDisparo(coordenada: Coordenada, resultado: ResultadoDisparo): void
+        + todosHundidos(): boolean
+        + getCasillero(coordenada: Coordenada): Casillero
+        + esCoordenadaValida(coordenada: Coordenada): boolean
+        - validarCoordenada(coordenada: Coordenada): void
+    }
+
+    class Casillero {
+        - coordenada: Coordenada
+        - barco: Barco
+        - disparo: boolean
+        + tieneBarco(): boolean
+        + fueDisparado(): boolean
+        + asignarBarco(barco: Barco): void
+        + recibirDisparo(): ResultadoDisparo
+        + getEstadoVisible(ocultarBarcos: boolean): EstadoCasillero
+    }
+
+    class Barco {
+        - tipo: TipoBarco
+        - impactos: int
+        + recibirImpacto(): void
+        + estaHundido(): boolean
+        + getLongitud(): int
+    }
+
+    class Coordenada {
+        + fila: int
+        + columna: int
+        + equals(o: Object): boolean
+        + hashCode(): int
+    }
+
+    enum EstadoPartida <<enum>> {
+        ESPERANDO_JUGADOR
+        CONFIGURANDO
+        EN_CURSO
+        FINALIZADA
+    }
+
+    enum EstadoCasillero <<enum>> {
+        SIN_EXPLORAR
+        AGUA
+        BARCO
+        TOCADO
+        HUNDIDO
+    }
+
+    enum EventoJuego <<enum>> {
+        JUGADOR_UNIDO
+        BARCO_COLOCADO
+        PARTIDA_INICIADA
+        DISPARO_REALIZADO
+        PARTIDA_FINALIZADA
+    }
+
+    enum Orientacion <<enum>> {
+        HORIZONTAL
+        VERTICAL
+    }
+
+    enum ResultadoDisparo <<enum>> {
+        AGUA
+        TOCADO
+        HUNDIDO
+        REPETIDO
+    }
+
+    enum TipoBarco <<enum>> {
+        DESTRUCTOR(2)
+        SUBMARINO(3)
+        CRUCERO(3)
+        ACORAZADO(4)
+        PORTAAVIONES(5)
+        - longitud: int
+        + getLongitud(): int
+    }
+}
+
+Main ..> BatallaNaval
+Main ..> VistaConsola
+Main ..> Controlador
+
+VistaConsola ..|> IVista
+Controlador ..|> IObserver
+BatallaNaval ..|> IBatallaNaval
+IBatallaNaval --|> IObservable
+
+Controlador --> "1" IBatallaNaval
+Controlador --> "1" IVista
+VistaConsola --> "1" Controlador
+
+Jugador ..|> Serializable
+Tablero ..|> Serializable
+Casillero ..|> Serializable
+Barco ..|> Serializable
+Coordenada ..|> Serializable
+
+JugadorHumano --|> Jugador
+JugadorMaquina --|> Jugador
+
+BatallaNaval --> "*" IObserver
+BatallaNaval --> "0..2" Jugador
+BatallaNaval --> "1" EstadoPartida
+
+Jugador --> "2" Tablero
+JugadorMaquina --> "*" Coordenada
+
+Tablero --> "100" Casillero
+Tablero --> "0..5" Barco
+
+Casillero --> "1" Coordenada
+Casillero --> "0..1" Barco
+
+Barco --> "1" TipoBarco
+
+IObservable ..> EventoJuego
+IObserver ..> EventoJuego
+Tablero ..> Orientacion
+Tablero ..> ResultadoDisparo
+Casillero ..> EstadoCasillero
+Casillero ..> ResultadoDisparo
+IBatallaNaval ..> TipoBarco
+IBatallaNaval ..> Coordenada
+IBatallaNaval ..> Orientacion
+IBatallaNaval ..> ResultadoDisparo
+IBatallaNaval ..> EstadoPartida
+IBatallaNaval ..> EstadoCasillero
+@enduml
